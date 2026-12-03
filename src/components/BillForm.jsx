@@ -2,13 +2,12 @@ import { useState } from 'react'
 import Sheet from './Sheet.jsx'
 import SplitPicker from './SplitPicker.jsx'
 import { FREQUENCIES, evaluate, fmt, monthKey, round2, uid } from '../utils.js'
-
-const ICONS = ['⚡', '💧', '🔥', '🏠', '📶', '📱', '🚗', '🛡️', '🗑️', '📺', '🏛️', '🧾']
+import { BILL_ICONS, iconKey } from '../icons.jsx'
 
 export default function BillForm({ data, bill, onSave, onDelete, onClose }) {
   const cur = data.settings.currency
   const [name, setName] = useState(bill?.name ?? '')
-  const [icon, setIcon] = useState(bill?.icon ?? '🧾')
+  const [icon, setIcon] = useState(iconKey(bill?.icon ?? 'other'))
   const [amountText, setAmountText] = useState(bill ? String(bill.amount) : '')
   const [frequency, setFrequency] = useState(bill?.frequency ?? 1)
   const [startMonth, setStartMonth] = useState(bill?.startMonth ?? monthKey())
@@ -18,6 +17,8 @@ export default function BillForm({ data, bill, onSave, onDelete, onClose }) {
   const amount = evaluate(amountText)
   const valid = name.trim() && !Number.isNaN(amount) && amount > 0
   const share = amount / splitBy
+  const amountOk = !Number.isNaN(amount) && amount > 0
+  const amountError = amountText.trim() && !amountOk ? 'Enter an amount above 0, e.g. 450 or 300+150' : ''
 
   const submit = (e) => {
     e.preventDefault()
@@ -37,18 +38,31 @@ export default function BillForm({ data, bill, onSave, onDelete, onClose }) {
   return (
     <Sheet title={bill ? 'Edit bill' : 'New bill'} onClose={onClose}>
       <form onSubmit={submit} className="form">
-        <div className="icons">
-          {ICONS.map((i) => (
-            <button type="button" key={i} className={`icon-pick ${icon === i ? 'on' : ''}`} onClick={() => setIcon(i)}>{i}</button>
-          ))}
-        </div>
+        <fieldset className="field">
+          <legend>Icon</legend>
+          <div className="icons">
+            {Object.entries(BILL_ICONS).map(([k, { Icon, label }]) => (
+              <button
+                type="button"
+                key={k}
+                className={`icon-pick ${icon === k ? 'on' : ''}`}
+                onClick={() => setIcon(k)}
+                aria-label={label}
+                aria-pressed={icon === k}
+              >
+                <Icon size={20} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Electricity" autoFocus={!bill} />
         </label>
         <label>
           Usual amount (whole bill) <span className="hint">(estimate is fine)</span>
-          <input value={amountText} onChange={(e) => setAmountText(e.target.value)} inputMode="decimal" placeholder="0" />
+          <input value={amountText} onChange={(e) => setAmountText(e.target.value)} inputMode="decimal" placeholder="0" aria-invalid={!!amountError} aria-describedby={amountError ? 'bill-amount-err' : undefined} />
+          {amountError && <span id="bill-amount-err" className="error" role="alert">{amountError}</span>}
         </label>
         <label>
           How often it comes
@@ -67,13 +81,13 @@ export default function BillForm({ data, bill, onSave, onDelete, onClose }) {
           </label>
         </div>
         <div className="field">
-          <span>Split between</span>
-          <SplitPicker value={splitBy} onChange={setSplitBy} />
+          <span className="label">Split between</span>
+          <SplitPicker value={splitBy} onChange={setSplitBy} name="Split between" />
         </div>
         {valid && (
           <div className="summary-box">
-            <div className="result-row"><span>Your part of each bill</span><strong>{fmt(share, cur)}</strong></div>
-            <div className="result-row"><span>Put aside every month</span><strong className="accent">{fmt(share / frequency, cur)}</strong></div>
+            <div className="result-row"><span>Your part of each bill</span><strong className="num">{fmt(share, cur)}</strong></div>
+            <div className="result-row"><span>Put aside every month</span><strong className="accent num">{fmt(share / frequency, cur)}</strong></div>
           </div>
         )}
         <button className="btn primary" disabled={!valid}>Save bill</button>

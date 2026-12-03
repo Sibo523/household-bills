@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { House, ReceiptText, Calculator, History as HistoryIcon, Settings as SettingsIcon } from 'lucide-react'
 import { useData } from './store.js'
 import { monthKey } from './utils.js'
 import Home from './components/Home.jsx'
@@ -10,11 +11,11 @@ import BillForm from './components/BillForm.jsx'
 import PaymentForm from './components/PaymentForm.jsx'
 
 const TABS = [
-  { id: 'home', label: 'Home', icon: '🏠' },
-  { id: 'bills', label: 'Bills', icon: '🧾' },
-  { id: 'calc', label: 'Calc', icon: '🧮' },
-  { id: 'history', label: 'History', icon: '📅' },
-  { id: 'settings', label: 'Settings', icon: '⚙️' },
+  { id: 'home', label: 'Home', Icon: House },
+  { id: 'bills', label: 'Bills', Icon: ReceiptText },
+  { id: 'calc', label: 'Calc', Icon: Calculator },
+  { id: 'history', label: 'History', Icon: HistoryIcon },
+  { id: 'settings', label: 'Settings', Icon: SettingsIcon },
 ]
 
 export default function App() {
@@ -76,11 +77,11 @@ export default function App() {
         {tab === 'settings' && <Settings data={data} setData={setData} />}
       </main>
 
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-            <span className="tab-icon">{t.icon}</span>
-            <span>{t.label}</span>
+      <nav className="tabbar" aria-label="Main">
+        {TABS.map(({ id, label, Icon }) => (
+          <button key={id} className={tab === id ? 'on' : ''} onClick={() => { setTab(id); window.scrollTo(0, 0) }} aria-current={tab === id ? 'page' : undefined}>
+            <span className="tab-icon" aria-hidden="true"><Icon size={22} strokeWidth={tab === id ? 2.4 : 2} /></span>
+            <span>{label}</span>
           </button>
         ))}
       </nav>

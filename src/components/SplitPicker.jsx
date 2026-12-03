@@ -1,23 +1,26 @@
 import { useState } from 'react'
 
-/** Quick buttons to pick a divisor (1, 2, 3, 4 …) plus a custom number. */
-const defaultLabel = (n) => (n === 1 ? 'Just me' : `÷${n}`)
+const defaultLabel = (n) => (n === 1 ? 'Just me' : `÷ ${n}`)
 
-export default function SplitPicker({ value, onChange, options = [1, 2, 3, 4], label = defaultLabel }) {
-  const custom = !options.includes(value)
-  const [showCustom, setShowCustom] = useState(custom)
+/** Quick buttons to pick a divisor (1, 2, 3, 4 …) plus a custom number. */
+export default function SplitPicker({ value, onChange, options = [1, 2, 3, 4], label = defaultLabel, name = 'Split' }) {
+  const [showCustom, setShowCustom] = useState(!options.includes(value))
   return (
-    <div className="chips">
-      {options.map((n) => (
-        <button
-          type="button"
-          key={n}
-          className={`chip ${value === n && !showCustom ? 'on' : ''}`}
-          onClick={() => { setShowCustom(false); onChange(n) }}
-        >
-          {label(n)}
-        </button>
-      ))}
+    <div className="chips" role="group" aria-label={name}>
+      {options.map((n) => {
+        const on = value === n && !showCustom
+        return (
+          <button
+            type="button"
+            key={n}
+            className={`chip ${on ? 'on' : ''}`}
+            aria-pressed={on}
+            onClick={() => { setShowCustom(false); onChange(n) }}
+          >
+            {label(n)}
+          </button>
+        )
+      })}
       {showCustom ? (
         <input
           className="chip-input"
@@ -25,6 +28,7 @@ export default function SplitPicker({ value, onChange, options = [1, 2, 3, 4], l
           inputMode="numeric"
           min="1"
           value={value}
+          aria-label={`${name}: custom number`}
           autoFocus
           onChange={(e) => onChange(Math.max(1, parseInt(e.target.value || '1', 10)))}
         />

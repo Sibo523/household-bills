@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight, Check, PiggyBank, Plus } from 'lucide-react'
+import { BillIcon } from '../icons.jsx'
 import { addMonths, fmt, isDue, monthKey, monthLabel, monthlySaving, myShare } from '../utils.js'
 
 export default function Home({ data, month, setMonth, onPay, onEditPayment, onAddBill }) {
@@ -27,24 +29,34 @@ export default function Home({ data, month, setMonth, onPay, onEditPayment, onAd
   return (
     <div className="page">
       <div className="month-nav">
-        <button className="icon-btn" onClick={() => setMonth(addMonths(month, -1))}>‹</button>
-        <button className="month-title" onClick={() => setMonth(monthKey())}>{monthLabel(month)}</button>
-        <button className="icon-btn" onClick={() => setMonth(addMonths(month, 1))}>›</button>
+        <button className="icon-btn" onClick={() => setMonth(addMonths(month, -1))} aria-label="Previous month">
+          <ChevronLeft size={22} aria-hidden="true" />
+        </button>
+        <div className="month-title-wrap">
+          <h1 className="month-title" aria-live="polite">{monthLabel(month)}</h1>
+          {month !== monthKey() && (
+            <button className="link-btn" onClick={() => setMonth(monthKey())}>Back to this month</button>
+          )}
+        </div>
+        <button className="icon-btn" onClick={() => setMonth(addMonths(month, 1))} aria-label="Next month">
+          <ChevronRight size={22} aria-hidden="true" />
+        </button>
       </div>
 
       <div className="stats">
-        <div className="stat"><span>To pay</span><strong>{fmt(dueTotal + extrasTotal, cur)}</strong></div>
-        <div className="stat good"><span>Paid</span><strong>{fmt(paidTotal, cur)}</strong></div>
-        <div className="stat warn"><span>Left</span><strong>{fmt(left, cur)}</strong></div>
+        <div className="stat"><span>To pay</span><strong className="num">{fmt(dueTotal + extrasTotal, cur)}</strong></div>
+        <div className="stat good"><span>Paid</span><strong className="num">{fmt(paidTotal, cur)}</strong></div>
+        <div className="stat warn"><span>Left</span><strong className="num">{fmt(left, cur)}</strong></div>
       </div>
 
       <div className="card save-card">
+        <span className="save-icon" aria-hidden="true"><PiggyBank size={24} /></span>
         <div>
-          <div className="muted small">Put aside every month</div>
-          <div className="big accent">{fmt(saveMonthly, cur)}</div>
-        </div>
-        <div className="muted small right">
-          covers all {bills.length} bill{bills.length === 1 ? '' : 's'}<br />(your share, averaged per month)
+          <div className="label">Put aside every month</div>
+          <div className="big accent num">{fmt(saveMonthly, cur)}</div>
+          <div className="muted small">
+            Covers your share of {bills.length} bill{bills.length === 1 ? '' : 's'}, averaged per month
+          </div>
         </div>
       </div>
 
@@ -52,7 +64,7 @@ export default function Home({ data, month, setMonth, onPay, onEditPayment, onAd
       {bills.length === 0 && (
         <div className="empty">
           <p>No bills yet. Add your electricity, water, rent, internet… </p>
-          <button className="btn primary" onClick={onAddBill}>+ Add first bill</button>
+          <button className="btn primary" onClick={onAddBill}><Plus size={20} aria-hidden="true" /> Add first bill</button>
         </div>
       )}
       {bills.length > 0 && due.length === 0 && <p className="muted">Nothing due this month 🎉</p>}
@@ -62,7 +74,7 @@ export default function Home({ data, month, setMonth, onPay, onEditPayment, onAd
           const isPaid = paid.length > 0
           return (
             <div key={b.id} className={`row ${isPaid ? 'paid' : ''}`}>
-              <div className="row-icon">{b.icon}</div>
+              <BillIcon icon={b.icon} />
               <div className="row-main">
                 <div className="row-title">{b.name}</div>
                 <div className="muted small">
@@ -71,13 +83,13 @@ export default function Home({ data, month, setMonth, onPay, onEditPayment, onAd
                 </div>
               </div>
               {isPaid ? (
-                <button className="pill done" onClick={() => onEditPayment(paid[0])}>
-                  ✓ {fmt(paid.reduce((s, p) => s + p.amount, 0), cur)}
+                <button className="pill done num" onClick={() => onEditPayment(paid[0])} aria-label={`${b.name} paid, ${fmt(paid.reduce((s, p) => s + p.amount, 0), cur)}. Edit`}>
+                  <Check size={16} strokeWidth={3} aria-hidden="true" /> {fmt(paid.reduce((s, p) => s + p.amount, 0), cur)}
                 </button>
               ) : (
                 <div className="row-end">
-                  <div className="amount">{fmt(myShare(b), cur)}</div>
-                  <button className="pill" onClick={() => onPay(b)}>Pay</button>
+                  <div className="amount num">{fmt(myShare(b), cur)}</div>
+                  <button className="pill" onClick={() => onPay(b)} aria-label={`Pay ${b.name}`}>Pay</button>
                 </div>
               )}
             </div>
@@ -85,12 +97,12 @@ export default function Home({ data, month, setMonth, onPay, onEditPayment, onAd
         })}
         {extras.map((p) => (
           <button key={p.id} className="row" onClick={() => onEditPayment(p)}>
-            <div className="row-icon">🧾</div>
+            <BillIcon icon="other" />
             <div className="row-main">
               <div className="row-title">{p.title}</div>
               <div className="muted small">Extra payment{p.splitBy > 1 ? ` · ${fmt(p.total, cur)} ÷ ${p.splitBy}` : ''}</div>
             </div>
-            <div className="pill done">✓ {fmt(p.amount, cur)}</div>
+            <span className="pill done num"><Check size={16} strokeWidth={3} aria-hidden="true" /> {fmt(p.amount, cur)}</span>
           </button>
         ))}
       </div>
@@ -103,9 +115,9 @@ export default function Home({ data, month, setMonth, onPay, onEditPayment, onAd
               <div key={u.k} className="row">
                 <div className="row-main">
                   <div className="row-title">{monthLabel(u.k)}</div>
-                  <div className="muted small">{u.list.length ? u.list.map((b) => `${b.icon} ${b.name}`).join(' · ') : 'Nothing due'}</div>
+                  <div className="muted small">{u.list.length ? u.list.map((b) => b.name).join(' · ') : 'Nothing due'}</div>
                 </div>
-                <div className="amount">{fmt(u.total, cur)}</div>
+                <div className="amount num">{fmt(u.total, cur)}</div>
               </div>
             ))}
           </div>

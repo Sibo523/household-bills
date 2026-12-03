@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import { BillIcon } from '../icons.jsx'
 import { fmt, monthLabel } from '../utils.js'
 
 export default function History({ data, onEdit, onAdd }) {
@@ -5,13 +7,13 @@ export default function History({ data, onEdit, onAdd }) {
   const byMonth = {}
   for (const p of data.payments) (byMonth[p.month] ??= []).push(p)
   const months = Object.keys(byMonth).sort().reverse()
-  const billIcon = (id) => data.bills.find((b) => b.id === id)?.icon ?? '🧾'
+  const billIcon = (id) => data.bills.find((b) => b.id === id)?.icon ?? 'other'
 
   return (
     <div className="page">
       <div className="page-head">
         <h1>History</h1>
-        <button className="btn primary small" onClick={onAdd}>+ Add</button>
+        <button className="btn primary small" onClick={onAdd}><Plus size={18} aria-hidden="true" /> Add</button>
       </div>
       {months.length === 0 && <p className="muted">No transactions yet. Pay a bill from Home or save one from the calculator.</p>}
       {months.map((m) => {
@@ -20,13 +22,13 @@ export default function History({ data, onEdit, onAdd }) {
         return (
           <div key={m} className="month-group">
             <div className="month-group-head">
-              <h3>{monthLabel(m)}</h3>
-              <strong>{fmt(total, cur)}</strong>
+              <h2>{monthLabel(m)}</h2>
+              <strong className="num">{fmt(total, cur)}</strong>
             </div>
             <div className="list">
               {list.map((p) => (
                 <button key={p.id} className="row" onClick={() => onEdit(p)}>
-                  <div className="row-icon">{billIcon(p.billId)}</div>
+                  <BillIcon icon={billIcon(p.billId)} />
                   <div className="row-main">
                     <div className="row-title">{p.title}</div>
                     <div className="muted small">
@@ -35,7 +37,7 @@ export default function History({ data, onEdit, onAdd }) {
                       {p.note ? ` · ${p.note}` : ''}
                     </div>
                   </div>
-                  <div className="amount">{fmt(p.amount, cur)}</div>
+                  <div className="amount num">{fmt(p.amount, cur)}</div>
                 </button>
               ))}
             </div>

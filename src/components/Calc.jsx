@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Delete, Save } from 'lucide-react'
 import SplitPicker from './SplitPicker.jsx'
 import { evaluate, fmt } from '../utils.js'
 
@@ -10,6 +11,7 @@ const KEYS = [
   ['00', '0', '.', '='],
 ]
 const OPS = ['÷', '×', '−', '+']
+const KEY_LABELS = { C: 'Clear', '⌫': 'Delete last digit', '%': 'Percent', '÷': 'Divide', '×': 'Multiply', '−': 'Minus', '+': 'Plus', '=': 'Equals' }
 
 export default function Calc({ data, onSave }) {
   const cur = data.settings.currency
@@ -43,39 +45,42 @@ export default function Calc({ data, onSave }) {
 
   return (
     <div className="page calc">
-      <div className="display">
-        <div className="expr">{expr || '0'}</div>
-        <div className="value">{ok ? fmt(value, cur) : 'Error'}</div>
+      <h1 className="sr-only">Calculator</h1>
+      <div className="display" aria-live="polite">
+        <div className="expr num">{expr || '0'}</div>
+        <div className="value num">{ok ? fmt(value, cur) : 'Can’t divide by 0'}</div>
       </div>
 
       <div className="field">
-        <span>Split between</span>
-        <SplitPicker value={splitBy} onChange={setSplitBy} options={[1, 2, 3, 4, 5]} />
+        <span className="label">Split between</span>
+        <SplitPicker value={splitBy} onChange={setSplitBy} options={[1, 2, 3, 4, 5]} name="Split between" />
       </div>
       <div className="field">
-        <span>Save it up over</span>
+        <span className="label">Save it up over</span>
         <SplitPicker
           value={months}
           onChange={setMonths}
           options={[1, 2, 3, 6, 12]}
-          label={(n) => (n === 1 ? 'Now' : `${n} mo`)}
+          label={(n) => (n === 1 ? 'Pay now' : `${n} months`)}
+          name="Save it up over"
         />
       </div>
 
       <div className="summary-box">
-        <div className="result-row"><span>Total</span><strong>{ok ? fmt(value, cur) : '—'}</strong></div>
-        {splitBy > 1 && <div className="result-row"><span>Each person ({splitBy})</span><strong>{ok ? fmt(share, cur) : '—'}</strong></div>}
-        {months > 1 && <div className="result-row"><span>Put aside per month</span><strong className="accent">{ok ? fmt(perMonth, cur) : '—'}</strong></div>}
+        <div className="result-row"><span>Total</span><strong className="num">{ok ? fmt(value, cur) : '—'}</strong></div>
+        {splitBy > 1 && <div className="result-row"><span>Each person ({splitBy})</span><strong className="num">{ok ? fmt(share, cur) : '—'}</strong></div>}
+        {months > 1 && <div className="result-row"><span>Put aside per month</span><strong className="accent num">{ok ? fmt(perMonth, cur) : '—'}</strong></div>}
       </div>
 
-      <div className="keys">
+      <div className="keys" role="group" aria-label="Keypad">
         {KEYS.flat().map((k) => (
           <button
             key={k}
             className={`key ${OPS.includes(k) ? 'op' : ''} ${k === '=' ? 'eq' : ''} ${['C', '⌫', '%'].includes(k) ? 'fn' : ''}`}
             onClick={() => press(k)}
+            aria-label={KEY_LABELS[k]}
           >
-            {k}
+            {k === '⌫' ? <Delete size={22} aria-hidden="true" /> : k}
           </button>
         ))}
       </div>
@@ -85,7 +90,7 @@ export default function Calc({ data, onSave }) {
         disabled={!ok || value <= 0}
         onClick={() => onSave({ total: Math.round(value * 100) / 100, splitBy })}
       >
-        Save as transaction
+        <Save size={20} aria-hidden="true" /> Save as transaction
       </button>
     </div>
   )

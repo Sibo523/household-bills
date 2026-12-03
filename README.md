@@ -13,6 +13,8 @@ A small phone-first React app for tracking household bills, splitting them, and 
 
 Amount fields also accept sums, e.g. `870+30`.
 
+Dark and light themes follow your phone setting. Design choices are in [DESIGN.md](DESIGN.md).
+
 All data is stored **only on your device** (browser localStorage). Nothing is sent anywhere.
 
 ## Run it

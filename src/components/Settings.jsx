@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Download, Upload, Trash2 } from 'lucide-react'
 import { defaultData, exportJSON, parseImport } from '../store.js'
 
 const CURRENCIES = ['₪', '$', '€', '£', '']
@@ -23,10 +24,10 @@ export default function Settings({ data, setData }) {
     <div className="page">
       <h1>Settings</h1>
 
-      <h3 className="section">Currency</h3>
-      <div className="chips">
+      <h2 className="section">Currency</h2>
+      <div className="chips" role="group" aria-label="Currency">
         {CURRENCIES.map((c) => (
-          <button key={c || 'none'} className={`chip ${data.settings.currency === c ? 'on' : ''}`} onClick={() => setCurrency(c)}>
+          <button key={c || 'none'} className={`chip ${data.settings.currency === c ? 'on' : ''}`} aria-pressed={data.settings.currency === c} onClick={() => setCurrency(c)}>
             {c || 'None'}
           </button>
         ))}
@@ -39,17 +40,17 @@ export default function Settings({ data, setData }) {
         />
       </div>
 
-      <h3 className="section">Backup</h3>
+      <h2 className="section">Backup</h2>
       <p className="muted small">Your data lives only on this phone, in this browser. Download a backup now and then.</p>
       <div className="stack">
-        <button className="btn" onClick={() => exportJSON(data)}>⬇ Download backup</button>
-        <button className="btn" onClick={() => fileRef.current.click()}>⬆ Restore from backup</button>
+        <button className="btn" onClick={() => exportJSON(data)}>  <Download size={20} aria-hidden="true" /> Download backup</button>
+        <button className="btn" onClick={() => fileRef.current.click()}>  <Upload size={20} aria-hidden="true" /> Restore from backup</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         <button
           className="btn danger"
           onClick={() => confirm('Delete ALL bills and transactions? This cannot be undone.') && setData(defaultData)}
         >
-          Delete all data
+          <Trash2 size={20} aria-hidden="true" /> Delete all data
         </button>
       </div>
 

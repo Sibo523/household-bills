@@ -20,6 +20,7 @@ export default function PaymentForm({ data, initial = {}, onSave, onDelete, onCl
   const total = evaluate(totalText)
   const share = total / splitBy
   const valid = !Number.isNaN(total) && total > 0
+  const amountError = totalText.trim() && !valid ? 'Enter an amount above 0, e.g. 250 or 120+85' : ''
 
   const pickBill = (id) => {
     setBillId(id)
@@ -73,15 +74,18 @@ export default function PaymentForm({ data, initial = {}, onSave, onDelete, onCl
             inputMode="decimal"
             placeholder="0"
             autoFocus={!initial.total}
+            aria-invalid={!!amountError}
+            aria-describedby={amountError ? 'pay-amount-err' : undefined}
           />
+          {amountError && <span id="pay-amount-err" className="error" role="alert">{amountError}</span>}
         </label>
         <div className="field">
-          <span>Split between</span>
-          <SplitPicker value={splitBy} onChange={setSplitBy} />
+          <span className="label">Split between</span>
+          <SplitPicker value={splitBy} onChange={setSplitBy} name="Split between" />
         </div>
         <div className="result-row">
           <span>Your part</span>
-          <strong>{valid ? fmt(share, cur) : '—'}</strong>
+          <strong className="accent num">{valid ? fmt(share, cur) : '—'}</strong>
         </div>
         <div className="two">
           <label>
