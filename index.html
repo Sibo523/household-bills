@@ -14,6 +14,30 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript><p style="font-family:sans-serif;padding:24px">Please turn on JavaScript to use this app.</p></noscript>
+    <script>
+      // If the app fails to start, show the reason instead of a blank page.
+      (function () {
+        var shown = false
+        function show(msg) {
+          if (shown) return
+          var root = document.getElementById('root')
+          if (root && root.children.length) return
+          shown = true
+          document.body.innerHTML =
+            '<div style="font-family:sans-serif;padding:24px;color:#F8FAFC;background:#0F172A;min-height:100vh">' +
+            '<h2>The app could not start</h2><p>Please send this message to whoever set up the app:</p>' +
+            '<pre style="white-space:pre-wrap;background:#192134;padding:12px;border-radius:8px">' +
+            String(msg).replace(/</g, '&lt;') + '\n\n' + navigator.userAgent.replace(/</g, '&lt;') + '</pre></div>'
+        }
+        var lastError = ''
+        window.addEventListener('error', function (e) {
+          lastError = e.message || ((e.target && (e.target.src || e.target.href)) ? 'Failed to load ' + (e.target.src || e.target.href) : 'Unknown error')
+          setTimeout(function () { show(lastError) }, 1500)
+        }, true)
+        setTimeout(function () { show(lastError || 'The app did not load within 8 seconds.') }, 8000)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
